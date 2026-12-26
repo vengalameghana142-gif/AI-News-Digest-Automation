@@ -1,0 +1,204 @@
+{
+  "name": "AI News Digest Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "6558e2f3-3bb7-4397-b701-8b77627e3e5b",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -288,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://www.oreilly.com/radar/feed/",
+        "options": {}
+      },
+      "id": "98673d58-42a2-41e7-9f63-804f4edceab5",
+      "name": "RSS Read",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        -64,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "maxItems": 10
+      },
+      "id": "ad2d78c5-0cf3-49f9-8447-6c2507f51f2f",
+      "name": "Limit",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "id": "5fbd40e6-220b-4c7f-8e58-bde55fdaede2",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "I will provide 10 AI news items with headlines, descriptions , and URLs. Analyze all items and select the top 5 most important news stoties. summarize each in simple English, highlighting what happened and why it matters.\ngenerate a complete , clean, responsive HTML  page titled \"Today Top 5 AI News\". Display each story in a  seperate rounded '<div>' card with a numbered '<h1>' headline, short summary , key a numbered '<h2>' headline, short summary, key takeaway, and clickable original source URL. use a modeen descision with a light background suble borders, good spacing , and readable typography. \nReturn only the final HTML code. Do not invent facts or URLs.\n\n\n{{JSON.stringify($json.data)}}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        576,
+        -48
+      ],
+      "id": "e5412f87-71dc-4665-9b23-d9467671bedb",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        512,
+        160
+      ],
+      "id": "e6ee84ef-0cff-4827-922a-16cf611bc03a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "UM0AeeWIaBULTvNZ",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "vengalameghana315@gmail.com",
+        "subject": "Daily AI updates",
+        "message": "= {{ $json.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.3,
+      "position": [
+        928,
+        -48
+      ],
+      "id": "bcaec012-752a-44f2-969e-15eabb171805",
+      "name": "Send a message",
+      "webhookId": "69f34506-a8a8-4ac1-b872-26378d43e1c7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "EkK2ASjBncV7voHh",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bcd7cfcc-3e89-40b6-acfa-743b24ec3f57",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6b694cf80c5e106b8839c4997d212f4c0f51802e65fd0f1225a5544be39b6a7f"
+  },
+  "nodeGroups": [],
+  "id": "Tr4Zn9AZFJdlJ6jc",
+  "tags": []
+}
