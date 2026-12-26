@@ -97,7 +97,7 @@
     },
     {
       "parameters": {
-        "sendTo": "vengalameghana315@gmail.com",
+        "sendTo": "your-email@example.com",
         "subject": "Daily AI updates",
         "message": "= {{ $json.text }}",
         "options": {}
